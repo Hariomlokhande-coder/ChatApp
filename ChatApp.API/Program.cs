@@ -54,6 +54,16 @@ builder.Services.AddCors(options =>
 // JWT AUTHENTICATION
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 
+// The signing key is never stored in appsettings.json (HS256 needs at least 32 bytes)
+var jwtKey = jwtSettings["Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException(
+        "Jwt:Key is missing or shorter than 32 bytes. " +
+        "Development: run 'dotnet user-secrets set \"Jwt:Key\" \"<random key>\" --project ChatApp.API'. " +
+        "Production: set the Jwt__Key environment variable.");
+}
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -75,7 +85,7 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         
         IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtSettings["Key"]!))
+            Encoding.UTF8.GetBytes(jwtKey))
     };
 
     options.Events = new JwtBearerEvents
