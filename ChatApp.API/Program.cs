@@ -92,19 +92,20 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            var accessToken = context.Request.Query["access_token"];
-            var path = context.HttpContext.Request.Path;
-
-            // If no token in header or query string, try getting it from cookies
-            if (string.IsNullOrEmpty(context.Token))
+            // The Authorization header wins; the JWT handler reads it itself
+            if (!string.IsNullOrEmpty(context.Request.Headers.Authorization))
             {
-                accessToken = context.Request.Cookies["chat_token"];
+                return Task.CompletedTask;
             }
 
-            if (!string.IsNullOrEmpty(accessToken))
-            {
-                context.Token = accessToken;
-            }
+            // Browsers cannot set headers on WebSockets, so SignalR sends the token in the URL
+            var queryToken = context.Request.Query["access_token"].ToString();
+            var isHubRequest = context.HttpContext.Request.Path.StartsWithSegments("/chatHub");
+
+            // The cookie is shared by every tab, so it is only a last resort
+            context.Token = isHubRequest && !string.IsNullOrEmpty(queryToken)
+                ? queryToken
+                : context.Request.Cookies["chat_token"];
 
             return Task.CompletedTask;
         }
