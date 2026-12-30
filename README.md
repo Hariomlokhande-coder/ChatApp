@@ -18,6 +18,7 @@ This project supports:
 ## Table of Contents
 
 - [Overview](#overview)
+- [Screenshots](#screenshots)
 - [Tech Stack](#tech-stack)
 - [Architecture](#architecture)
 - [Project Structure](#project-structure)
@@ -48,6 +49,30 @@ This project supports:
 The app exposes REST APIs for auth, users, conversations, groups, notifications, and history, while live messages are sent and received through SignalR.
 
 **The project now includes both a legacy CSHTML frontend and a modern Angular 17 frontend.**
+
+## Screenshots
+
+### Private chat
+
+Typing indicator, read ticks, reactions, online status, and unread counts.
+
+![Private chat between two users](docs/screenshots/private-chat.png)
+
+### Group chat
+
+Group messages with the description, member list, and roles in the side panel.
+
+![Group chat with the member list open](docs/screenshots/group-chat.png)
+
+### Profile settings
+
+![Profile settings with avatar picker](docs/screenshots/profile-settings.png)
+
+### Login and register
+
+| Login | Register |
+| --- | --- |
+| ![Login page](docs/screenshots/login.png) | ![Register page](docs/screenshots/register.png) |
 
 ## Tech Stack
 
